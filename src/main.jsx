@@ -24,6 +24,10 @@ function App() {
 
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTyped(INTRO);
+      return;
+    }
     let i = 0;
     const timer = window.setInterval(() => {
       i += 1;
@@ -32,6 +36,15 @@ function App() {
     }, 38);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   useEffect(() => {
     const hero = document.querySelector('.hero-main');
@@ -70,9 +83,9 @@ function App() {
       <a className="brand-lockup" href="#home" aria-label="Crochella home"><span className="crochella-mark" aria-hidden="true"><img src="/uploads/Crochella%20Logo.png" alt="" /></span><span className="brand-wordmark">Crochella<sup>®</sup></span></a>
       <nav className="desktop-nav" aria-label="Main navigation">{links.map(([label,href],i)=><React.Fragment key={label}>{i>0&&<span className="nav-comma">, </span>}<a href={href}>{label}</a></React.Fragment>)}</nav>
       <a className="nav-contact" href="mailto:hello@crochella.in">Baat karein</a>
-      <button className={'menu-toggle '+(menuOpen?'is-open':'')} onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen}><span/><span/><span/></button>
+      <button className={'menu-toggle '+(menuOpen?'is-open':'')} onClick={()=>setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="mobile-navigation"><span/><span/><span/></button>
     </header>
-    <div className={'mobile-menu '+(menuOpen?'is-open':'')} aria-hidden={!menuOpen}><nav>{links.map(([label,href])=><a key={label} href={href} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a href="mailto:hello@crochella.in">Baat karein ↗</a></nav></div>
+    <div id="mobile-navigation" className={'mobile-menu '+(menuOpen?'is-open':'')} aria-hidden={!menuOpen} inert={!menuOpen}><nav>{links.map(([label,href])=><a key={label} href={href} onClick={()=>setMenuOpen(false)}>{label}</a>)}<a href="mailto:hello@crochella.in" onClick={()=>setMenuOpen(false)}>Baat karein ↗</a></nav></div>
 
     <section className="hero-main" id="home" aria-label="Crochella introduction">
       <div className="hero-red-glow"/>
